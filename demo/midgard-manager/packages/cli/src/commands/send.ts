@@ -5,6 +5,7 @@ import { Effect, pipe } from 'effect';
 
 import { getWallet } from '../config/wallets.js';
 import { MidgardNodeProvider } from '../services/midgard-provider.js';
+import { buildPayment } from '../services/payment.js';
 
 // sBTC displays with the same 6-decimal convention as ADA/lovelace (see
 // internal-docs/testnet-user-guide.md: 1,000,000 lovelace = 1 sBTC).
@@ -55,7 +56,7 @@ export const sendCommand = Command.make(
           const lucid = await Lucid(new MidgardNodeProvider(endpoint), 'Preprod');
           lucid.selectWallet.fromPrivateKey(wallet.privateKey);
 
-          const tx = await lucid.newTx().pay.ToAddress(to, { lovelace }).complete();
+          const tx = await buildPayment(lucid, to, lovelace);
           const signed = await tx.sign.withPrivateKey(wallet.privateKey).complete();
           const txHash = await signed.submit();
 

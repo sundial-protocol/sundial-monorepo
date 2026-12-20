@@ -137,6 +137,31 @@ class MidgardNodeProvider implements Provider {
   }
 }
 
+/**
+ * Lucid writes outputs without a datum in the legacy (Alonzo) format, but the
+ * node only decodes Conway-format ones, and rejects the rest after
+ * `POST /submit` has already returned 200. Rebuild the outputs before signing,
+ * since this changes the transaction hash. This only suits a plain payment,
+ * whose body holds nothing besides inputs, outputs and fee.
+ */
+function withConwayOutputs(tx: CML.Transaction): CML.Transaction {
+  const body = tx.body();
+  const outputs = CML.TransactionOutputList.new();
+  for (let i = 0; i < body.outputs().len(); i++) {
+    const output = body.outputs().get(i);
+    outputs.add(
+      CML.TransactionOutput.new_conway_format_tx_out(
+        CML.ConwayFormatTxOut.new(output.address(), output.amount()),
+      ),
+    );
+  }
+  return CML.Transaction.new(
+    CML.TransactionBody.new(body.inputs(), outputs, body.fee()),
+    tx.witness_set(),
+    true,
+  );
+}
+
 async function main() {
   const senderAddress = requireEnv("SENDER_ADDRESS");
   const senderPrivateKey = requireEnv("SENDER_PRIVATE_KEY");
@@ -157,7 +182,10 @@ async function main() {
     .newTx()
     .pay.ToAddress(recipientAddress, assets)
     .complete();
-  const signed = await tx.sign.withPrivateKey(senderPrivateKey).complete();
+  const signed = await lucid
+    .fromTx(withConwayOutputs(tx.toTransaction()).to_cbor_hex())
+    .sign.withPrivateKey(senderPrivateKey)
+    .complete();
   const txHash = await signed.submit();
 
   console.log(
