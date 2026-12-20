@@ -418,6 +418,63 @@ describe("NodeConfig", () => {
     { timeout: 10000 },
   );
 
+  const loadWithSettings = (settings: ReadonlyArray<[string, string]>) =>
+    loadWith(
+      admitScriptsProvider("Preview").pipe(
+        ConfigProvider.orElse(() => ConfigProvider.fromMap(new Map(settings))),
+      ),
+    );
+
+  it.effect(
+    "treats blank numeric settings as unset instead of 0",
+    () =>
+      Effect.gen(function* () {
+        const result = yield* loadWithSettings([
+          ["LUCID_INIT_MAX_RETRIES", ""],
+          ["PORT", ""],
+          ["WAIT_BETWEEN_BLOCK_COMMITMENTS", ""],
+          ["TX_QUEUE_DRAIN_BATCH_SIZE", ""],
+          ["FAUCET_AMOUNT_LOVELACE", ""],
+          ["FAUCET_MIN_BALANCE_LOVELACE", ""],
+        ]);
+        expect(result._tag).toBe("Right");
+        if (result._tag === "Right") {
+          expect(result.right.LUCID_INIT_MAX_RETRIES).toBe(-1);
+          expect(result.right.PORT).toBe(3000);
+          expect(result.right.WAIT_BETWEEN_BLOCK_COMMITMENTS).toBe(500);
+          expect(result.right.TX_QUEUE_DRAIN_BATCH_SIZE).toBe(100);
+          expect(result.right.FAUCET_AMOUNT_LOVELACE).toBe(100_000_000n);
+          expect(result.right.FAUCET_MIN_BALANCE_LOVELACE).toBe(100_000_000n);
+        }
+      }),
+    { timeout: 10000 },
+  );
+
+  it.effect(
+    "keeps an explicit LUCID_INIT_MAX_RETRIES=0",
+    () =>
+      Effect.gen(function* () {
+        const result = yield* loadWithSettings([
+          ["LUCID_INIT_MAX_RETRIES", "0"],
+        ]);
+        expect(result._tag).toBe("Right");
+        if (result._tag === "Right") {
+          expect(result.right.LUCID_INIT_MAX_RETRIES).toBe(0);
+        }
+      }),
+    { timeout: 10000 },
+  );
+
+  it.effect(
+    "still rejects a numeric setting that is not an integer",
+    () =>
+      Effect.gen(function* () {
+        const result = yield* loadWithSettings([["PORT", "abc"]]);
+        expect(result._tag).toBe("Left");
+      }),
+    { timeout: 10000 },
+  );
+
   it.effect(
     "fails when SUBMIT_SIGN_TIMEOUT_RECOVERY_MAX_RETRIES is negative",
     () => {

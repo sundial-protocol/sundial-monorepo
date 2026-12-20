@@ -29,6 +29,10 @@ quite easily.
    1. When running with `L1_PROVIDER=Kupmios`, you do not need to fill out
       `L1_BLOCKFROST_API_URL` and `L1_BLOCKFROST_KEY`. The remaining fields need
       to be filled out.
+   2. With `LUCID_INIT_MAX_RETRIES=-1` (the default), the node keeps retrying
+      L1 and its API does not start until L1 answers. To run the node without
+      L1, set it to `0`: the node tries L1 once, then starts the API with no L1
+      connection.
 
 4. Install all the dependencies:
 
@@ -166,8 +170,11 @@ pnpm listen
 
 ### With Docker
 
+This needs a `.env` file and clears the database of the local `postgres`
+service.
+
 ```sh
-docker compose run --rm node-tests
+docker compose run --rm --build node-tests
 ```
 
 ### Without Docker

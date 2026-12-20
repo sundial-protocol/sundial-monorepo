@@ -66,6 +66,14 @@ type NodeConfigDep = {
   FAUCET_MIN_BALANCE_LOVELACE: bigint;
 };
 
+// An env file line with no value (`PORT=`) sets the variable to an empty string,
+// which Config.integer reads as 0. Treat it as unset, so the default applies.
+const integerSetting = (name: string, defaultValue: number) =>
+  Config.all([Config.nonEmptyString(name), Config.integer(name)]).pipe(
+    Config.map(([, value]) => value),
+    Config.withDefault(defaultValue),
+  );
+
 const makeConfig = Effect.gen(function* () {
   const nodeEnv = yield* Config.string("NODE_ENV").pipe(
     Config.withDefault("development"),
@@ -123,70 +131,87 @@ const makeConfig = Effect.gen(function* () {
     "Preview",
     "Custom",
   )("NETWORK");
-  const port = yield* Config.integer("PORT").pipe(Config.withDefault(3000));
-  const waitBetweenBlockCommitments = yield* Config.integer(
+  const port = yield* integerSetting("PORT", 3000);
+  const waitBetweenBlockCommitments = yield* integerSetting(
     "WAIT_BETWEEN_BLOCK_COMMITMENTS",
-  ).pipe(Config.withDefault(500));
-  const waitBetweenBlockSubmissions = yield* Config.integer(
+    500,
+  );
+  const waitBetweenBlockSubmissions = yield* integerSetting(
     "WAIT_BETWEEN_BLOCK_SUBMISSIONS",
-  ).pipe(Config.withDefault(1000));
-  const submitSignedTxTimeoutMs = yield* Config.integer(
+    1000,
+  );
+  const submitSignedTxTimeoutMs = yield* integerSetting(
     "SUBMIT_SIGNED_TX_TIMEOUT_MS",
-  ).pipe(Config.withDefault(30_000));
-  const submitSignTimeoutRecoveryMaxRetries = yield* Config.integer(
+    30_000,
+  );
+  const submitSignTimeoutRecoveryMaxRetries = yield* integerSetting(
     "SUBMIT_SIGN_TIMEOUT_RECOVERY_MAX_RETRIES",
-  ).pipe(Config.withDefault(1));
-  const waitBetweenMergeTxs = yield* Config.integer(
+    1,
+  );
+  const waitBetweenMergeTxs = yield* integerSetting(
     "WAIT_BETWEEN_MERGE_TXS",
-  ).pipe(Config.withDefault(10000));
-  const commitmentWorkerTimeoutMs = yield* Config.integer(
+    10000,
+  );
+  const commitmentWorkerTimeoutMs = yield* integerSetting(
     "COMMITMENT_WORKER_TIMEOUT_MS",
-  ).pipe(Config.withDefault(300_000));
-  const commitmentMaxUnsubmittedBlockBacklog = yield* Config.integer(
+    300_000,
+  );
+  const commitmentMaxUnsubmittedBlockBacklog = yield* integerSetting(
     "COMMITMENT_MAX_UNSUBMITTED_BLOCK_BACKLOG",
-  ).pipe(Config.withDefault(0));
-  const commitmentWindowWarnTxRequests = yield* Config.integer(
+    0,
+  );
+  const commitmentWindowWarnTxRequests = yield* integerSetting(
     "COMMITMENT_WINDOW_WARN_TX_REQUESTS",
-  ).pipe(Config.withDefault(50_000));
-  const commitmentWindowWarnTotalEvents = yield* Config.integer(
+    50_000,
+  );
+  const commitmentWindowWarnTotalEvents = yield* integerSetting(
     "COMMITMENT_WINDOW_WARN_TOTAL_EVENTS",
-  ).pipe(Config.withDefault(60_000));
-  const commitmentWindowWarnTotalBytes = yield* Config.integer(
+    60_000,
+  );
+  const commitmentWindowWarnTotalBytes = yield* integerSetting(
     "COMMITMENT_WINDOW_WARN_TOTAL_BYTES",
-  ).pipe(Config.withDefault(20_000_000));
-  const commitmentMinTxRequestsPerBlock = yield* Config.integer(
+    20_000_000,
+  );
+  const commitmentMinTxRequestsPerBlock = yield* integerSetting(
     "COMMITMENT_MIN_TX_REQUESTS_PER_BLOCK",
-  ).pipe(Config.withDefault(1));
-  const commitmentMaxWaitMs = yield* Config.integer(
+    1,
+  );
+  const commitmentMaxWaitMs = yield* integerSetting(
     "COMMITMENT_MAX_WAIT_MS",
-  ).pipe(Config.withDefault(0));
-  const commitmentMaxTxRequestsPerBlock = yield* Config.integer(
+    0,
+  );
+  const commitmentMaxTxRequestsPerBlock = yield* integerSetting(
     "COMMITMENT_MAX_TX_REQUESTS_PER_BLOCK",
-  ).pipe(Config.withDefault(2_000));
-  const txQueueDrainBatchSize = yield* Config.integer(
+    2_000,
+  );
+  const txQueueDrainBatchSize = yield* integerSetting(
     "TX_QUEUE_DRAIN_BATCH_SIZE",
-  ).pipe(Config.withDefault(100));
-  const txQueueConsumerWorkerCount = yield* Config.integer(
+    100,
+  );
+  const txQueueConsumerWorkerCount = yield* integerSetting(
     "TX_QUEUE_CONSUMER_WORKER_COUNT",
-  ).pipe(Config.withDefault(1));
-  const txQueueProcessorIntervalMs = yield* Config.integer(
+    1,
+  );
+  const txQueueProcessorIntervalMs = yield* integerSetting(
     "TX_QUEUE_PROCESSOR_INTERVAL_MS",
-  ).pipe(Config.withDefault(250));
-  const txQueueClaimIdleMs = yield* Config.integer(
+    250,
+  );
+  const txQueueClaimIdleMs = yield* integerSetting(
     "TX_QUEUE_CLAIM_IDLE_MS",
-  ).pipe(Config.withDefault(30_000));
-  const txQueueClaimBatchSize = yield* Config.integer(
+    30_000,
+  );
+  const txQueueClaimBatchSize = yield* integerSetting(
     "TX_QUEUE_CLAIM_BATCH_SIZE",
-  ).pipe(Config.withDefault(100));
-  const txQueueMaxDeliveryAttempts = yield* Config.integer(
+    100,
+  );
+  const txQueueMaxDeliveryAttempts = yield* integerSetting(
     "TX_QUEUE_MAX_DELIVERY_ATTEMPTS",
-  ).pipe(Config.withDefault(5));
+    5,
+  );
   const txQueueDeadLetterStream = yield* Config.string(
     "TX_QUEUE_DEAD_LETTER_STREAM",
   ).pipe(Config.withDefault("midgard:tx-submissions:dead-letter"));
-  const txParseConcurrency = yield* Config.integer("TX_PARSE_CONCURRENCY").pipe(
-    Config.withDefault(8),
-  );
+  const txParseConcurrency = yield* integerSetting("TX_PARSE_CONCURRENCY", 8);
   const nodeRole = yield* Config.literal(
     "all",
     "api",
@@ -206,15 +231,15 @@ const makeConfig = Effect.gen(function* () {
   const redisStreamConsumerName = yield* Config.string(
     "REDIS_STREAM_CONSUMER_NAME",
   ).pipe(Config.withDefault(`midgard-node-${process.pid}`));
-  const redisStreamBlockMs = yield* Config.integer(
+  const redisStreamBlockMs = yield* integerSetting(
     "REDIS_STREAM_BLOCK_MS",
-  ).pipe(Config.withDefault(1_000));
-  const waitBetweenUserEventFetches = yield* Config.integer(
-    "WAIT_BETWEEN_USER_EVENT_FETCHES",
-  ).pipe(Config.withDefault(10000));
-  const promMetricsPort = yield* Config.integer("PROM_METRICS_PORT").pipe(
-    Config.withDefault(9464),
+    1_000,
   );
+  const waitBetweenUserEventFetches = yield* integerSetting(
+    "WAIT_BETWEEN_USER_EVENT_FETCHES",
+    10000,
+  );
+  const promMetricsPort = yield* integerSetting("PROM_METRICS_PORT", 9464);
   const oltpExporterUrl = yield* Config.string("OLTP_EXPORTER_URL").pipe(
     Config.withDefault("http://0.0.0.0:4318/v1/traces"),
   );
@@ -234,9 +259,10 @@ const makeConfig = Effect.gen(function* () {
     "midgard-mempool-mpt-db",
   );
   // -1 means retry indefinitely (production default); 0 means try once only (E2E test mode)
-  const lucidInitMaxRetries = yield* Config.integer(
+  const lucidInitMaxRetries = yield* integerSetting(
     "LUCID_INIT_MAX_RETRIES",
-  ).pipe(Config.withDefault(-1));
+    -1,
+  );
   const seedA = yield* Config.string("TESTNET_GENESIS_WALLET_SEED_PHRASE_A");
   const seedB = yield* Config.string("TESTNET_GENESIS_WALLET_SEED_PHRASE_B");
   const seedC = yield* Config.string("TESTNET_GENESIS_WALLET_SEED_PHRASE_C");
@@ -286,25 +312,24 @@ const makeConfig = Effect.gen(function* () {
   const faucetApiKey = yield* Config.string("FAUCET_API_KEY").pipe(
     Config.withDefault(""),
   );
-  const faucetAmountLovelace = yield* Config.string(
+  const faucetAmountLovelace = yield* Config.nonEmptyString(
     "FAUCET_AMOUNT_LOVELACE",
   ).pipe(
     Config.withDefault("100000000"),
     Effect.flatMap((raw) => parseLovelace("FAUCET_AMOUNT_LOVELACE", raw)),
   );
-  const faucetCooldownSeconds = yield* Config.integer(
+  const faucetCooldownSeconds = yield* integerSetting(
     "FAUCET_COOLDOWN_SECONDS",
-  ).pipe(Config.withDefault(86_400));
-  const faucetDailyIpLimit = yield* Config.integer(
-    "FAUCET_DAILY_IP_LIMIT",
-  ).pipe(Config.withDefault(5));
-  const faucetMinBalanceLovelace = yield* Config.string(
+    86_400,
+  );
+  const faucetDailyIpLimit = yield* integerSetting("FAUCET_DAILY_IP_LIMIT", 5);
+  const faucetMinBalanceLovelace = yield* Config.nonEmptyString(
     "FAUCET_MIN_BALANCE_LOVELACE",
   ).pipe(
     Config.withDefault("100000000"),
     Effect.flatMap((raw) => parseLovelace("FAUCET_MIN_BALANCE_LOVELACE", raw)),
   );
-  const faucetGenesisAllocationLovelace = yield* Config.string(
+  const faucetGenesisAllocationLovelace = yield* Config.nonEmptyString(
     "FAUCET_GENESIS_ALLOCATION_LOVELACE",
   ).pipe(
     Config.withDefault("10000000000000"), // ~10,000,000 L2 test ADA
