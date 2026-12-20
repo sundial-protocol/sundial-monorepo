@@ -21,10 +21,12 @@ vi.mock('@lucid-evolution/lucid', () => ({
 }));
 
 vi.mock('@midgard-manager/tx-generator', () => ({
-  MidgardNodeClient: vi.fn().mockImplementation(() => ({
-    getUtxos: mocks.getUtxos,
-    submitTransaction: mocks.submitTransaction,
-  })),
+  MidgardNodeClient: vi.fn().mockImplementation(function () {
+    return {
+      getUtxos: mocks.getUtxos,
+      submitTransaction: mocks.submitTransaction,
+    };
+  }),
 }));
 
 import { MidgardNodeClient } from '@midgard-manager/tx-generator';
