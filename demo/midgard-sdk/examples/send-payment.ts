@@ -20,7 +20,7 @@
  *   AMOUNT_LOVELACE        amount to send, in lovelace (default 5000000n)
  *
  * To sign with a browser wallet (CIP-30) instead of a raw private key, swap
- * the `lucid.selectWallet.fromPrivateKey(senderPrivateKey)` call below for
+ * the `lucid.selectWallet.fromAddress(...)` call below for
  * `lucid.selectWallet.fromAPI(cip30Api)`, where `cip30Api` is what
  * `window.cardano.<wallet>.enable()` resolves to (the `WalletApi` type
  * already declared in sundial-web/global.d.ts). Everything else — sourcing
@@ -171,10 +171,13 @@ async function main() {
   const provider = new MidgardNodeProvider(NODE_URL);
   const lucid = await Lucid(provider, NETWORK);
 
-  // Deriving the address from the private key here would need a few more
-  // CML calls (public key -> credential -> address); passing the address
-  // explicitly keeps this example focused on the Midgard-specific parts.
-  lucid.selectWallet.fromPrivateKey(senderPrivateKey);
+  // Select the address itself, not the private key: from a key, Lucid derives
+  // an address with no staking part, which misses the funds of a sender whose
+  // address has one. The key is still what signs below.
+  lucid.selectWallet.fromAddress(
+    senderAddress,
+    await lucid.utxosAt(senderAddress),
+  );
 
   const assets: Assets = { lovelace: amountLovelace };
 
