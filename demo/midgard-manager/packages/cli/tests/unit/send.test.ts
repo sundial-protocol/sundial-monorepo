@@ -32,6 +32,12 @@ describe('parseSbtcToLovelace', () => {
     expect(() => parseSbtcToLovelace('-1')).toThrow(/Invalid amount/);
   });
 
+  it('rejects more than one decimal point', () => {
+    expect(() => parseSbtcToLovelace('1.5.9')).toThrow(/Invalid amount/);
+    expect(() => parseSbtcToLovelace('1.5.invalid')).toThrow(/Invalid amount/);
+    expect(() => parseSbtcToLovelace('1..5')).toThrow(/Invalid amount/);
+  });
+
   it('rejects a non-numeric fractional part', () => {
     expect(() => parseSbtcToLovelace('1.5e3')).toThrow(/Invalid amount/);
     expect(() => parseSbtcToLovelace('1,5')).toThrow(/Invalid amount/);

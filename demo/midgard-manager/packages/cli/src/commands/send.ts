@@ -10,12 +10,13 @@ import { buildPayment } from '../services/payment.js';
 // sBTC displays with the same 6-decimal convention as ADA/lovelace (see
 // internal-docs/testnet-user-guide.md: 1,000,000 lovelace = 1 sBTC).
 export const parseSbtcToLovelace = (amount: string): bigint => {
-  const [whole, fraction = ''] = amount.split('.');
-  if (!/^\d+$/.test(whole) || !/^\d*$/.test(fraction) || fraction.length > 6) {
+  const match = /^(\d+)(?:\.(\d{0,6}))?$/.exec(amount);
+  if (!match) {
     throw new Error(`Invalid amount: ${amount} (expected a decimal like 1.5, up to 6 decimals)`);
   }
+  const [, whole, fraction = ''] = match;
   const paddedFraction = fraction.padEnd(6, '0');
-  return BigInt(whole) * 1_000_000n + BigInt(paddedFraction || '0');
+  return BigInt(whole) * 1_000_000n + BigInt(paddedFraction);
 };
 
 export const sendCommand = Command.make(
