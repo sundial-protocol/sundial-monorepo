@@ -108,7 +108,7 @@ const balanceCommand = Command.make(
           const lovelace = utxos.reduce((sum, utxo) => sum + utxo.assets.lovelace, 0n);
 
           console.log(chalk.blue(`Balance for ${name} (${wallet.address}):`));
-          console.log(`  ${(Number(lovelace) / 1_000_000).toFixed(6)} sBTC`);
+          console.log(`  ${(Number(lovelace) / 1_000_000).toFixed(6)} ADA`);
           console.log(chalk.gray(`  (${lovelace} lovelace across ${utxos.length} UTxO(s))`));
         } catch (error) {
           console.error(
@@ -119,7 +119,7 @@ const balanceCommand = Command.make(
       })
     );
   }
-).pipe(Command.withDescription("Check a wallet's spendable testnet sBTC balance"));
+).pipe(Command.withDescription("Check a wallet's spendable testnet ADA balance"));
 
 /**
  * Command to list all wallets

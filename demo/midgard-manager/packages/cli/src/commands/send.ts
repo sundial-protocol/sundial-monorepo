@@ -7,9 +7,8 @@ import { getWallet } from '../config/wallets.js';
 import { MidgardNodeProvider } from '../services/midgard-provider.js';
 import { buildPayment } from '../services/payment.js';
 
-// sBTC displays with the same 6-decimal convention as ADA/lovelace (see
-// internal-docs/testnet-user-guide.md: 1,000,000 lovelace = 1 sBTC).
-export const parseSbtcToLovelace = (amount: string): bigint => {
+// The L2's base coin is counted in lovelace: 1 ADA = 1,000,000 lovelace.
+export const parseAdaToLovelace = (amount: string): bigint => {
   const match = /^(\d+)(?:\.(\d{0,6}))?$/.exec(amount);
   if (!match) {
     throw new Error(`Invalid amount: ${amount} (expected a decimal like 1.5, up to 6 decimals)`);
@@ -25,7 +24,7 @@ export const sendCommand = Command.make(
     from: Options.text('from').pipe(Options.withDescription('Wallet name to send from')),
     to: Options.text('to').pipe(Options.withDescription('Recipient addr_test1... address')),
     amount: Options.text('amount').pipe(
-      Options.withDescription('Amount in sBTC to send (e.g. 1.5)')
+      Options.withDescription('Amount in ADA to send (e.g. 1.5)')
     ),
     endpoint: Options.text('endpoint')
       .pipe(Options.withDescription('Midgard node endpoint URL'))
@@ -43,14 +42,14 @@ export const sendCommand = Command.make(
 
         let lovelace: bigint;
         try {
-          lovelace = parseSbtcToLovelace(amount);
+          lovelace = parseAdaToLovelace(amount);
         } catch (error) {
           console.error(chalk.red(error instanceof Error ? error.message : 'Invalid amount'));
           return;
         }
 
         console.log(
-          chalk.gray(`Sending ${amount} sBTC from ${from} (${wallet.address}) to ${to}...`)
+          chalk.gray(`Sending ${amount} ADA from ${from} (${wallet.address}) to ${to}...`)
         );
 
         try {
@@ -61,7 +60,7 @@ export const sendCommand = Command.make(
           const signed = await tx.sign.withPrivateKey(wallet.privateKey).complete();
           const txHash = await signed.submit();
 
-          console.log(chalk.green(`✓ Sent ${amount} sBTC to ${to}`));
+          console.log(chalk.green(`✓ Sent ${amount} ADA to ${to}`));
           console.log(chalk.gray(`Transaction hash: ${txHash}`));
           console.log(chalk.gray(`Check it with: midgard tx-lookup ${txHash}`));
         } catch (error) {
@@ -75,6 +74,6 @@ export const sendCommand = Command.make(
   }
 ).pipe(
   Command.withDescription(
-    'Send testnet sBTC to another address (signs with a locally stored private key — not a browser wallet)'
+    'Send testnet ADA to another address (signs with a locally stored private key — not a browser wallet)'
   )
 );
