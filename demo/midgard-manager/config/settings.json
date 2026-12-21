@@ -4,7 +4,12 @@
   },
   "generator": {
     "enabled": false,
+    "maxConcurrent": 10,
     "batchSize": 10,
     "intervalMs": 1000
+  },
+  "logging": {
+    "level": "info",
+    "format": "pretty"
   }
 }

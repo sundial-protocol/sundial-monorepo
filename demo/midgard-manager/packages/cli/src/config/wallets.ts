@@ -1,24 +1,11 @@
 import { CML, generateEmulatorAccountFromPrivateKey } from '@lucid-evolution/lucid';
 import { mkdir, readFile, writeFile } from 'fs/promises';
 import { join } from 'path';
-import { dirname } from 'path';
-import { fileURLToPath } from 'url';
 
-// Get the directory path relative to the project.
-//
-// tsup bundles this whole package into a single dist/bin.js, so at runtime
-// import.meta.url always resolves to <package-root>/dist regardless of this
-// file's original src/ nesting — dist -> cli -> packages -> midgard-manager
-// is 3 levels up, not 4 (4 was the right count for this file's un-bundled
-// src/config/ location, but nothing in this package actually runs
-// un-bundled — `start`/`build` both go through dist/bin.js). Getting this
-// wrong silently pointed wallet storage at demo/config/wallets instead of
-// demo/midgard-manager/config/wallets.
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = join(__dirname, '../../..');
-const CONFIG_DIR = join(PROJECT_ROOT, 'config/wallets');
-const WALLET_CONFIG_PATH = join(CONFIG_DIR, 'default.json');
+import { CONFIG_DIR } from './paths.js';
+
+const WALLETS_DIR = join(CONFIG_DIR, 'wallets');
+const WALLET_CONFIG_PATH = join(WALLETS_DIR, 'default.json');
 
 // Same ed25519 bech32 key format Lucid Evolution's private-key wallet
 // selection expects.
@@ -51,7 +38,7 @@ export interface WalletConfig {
  */
 export const loadWallets = async (): Promise<WalletConfig> => {
   // Ensure the wallets directory exists
-  await mkdir(CONFIG_DIR, { recursive: true });
+  await mkdir(WALLETS_DIR, { recursive: true });
 
   try {
     const data = await readFile(WALLET_CONFIG_PATH, 'utf-8');
@@ -70,7 +57,7 @@ export const loadWallets = async (): Promise<WalletConfig> => {
  * Save wallet configuration to disk
  */
 const saveWallets = async (wallets: WalletConfig): Promise<void> => {
-  await mkdir(CONFIG_DIR, { recursive: true });
+  await mkdir(WALLETS_DIR, { recursive: true });
   await writeFile(WALLET_CONFIG_PATH, JSON.stringify(wallets, null, 2));
 };
 

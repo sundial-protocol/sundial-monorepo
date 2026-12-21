@@ -3,19 +3,8 @@ import chalk from 'chalk';
 import { Effect, pipe } from 'effect';
 import fs from 'fs/promises';
 import ora from 'ora-classic';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 
-// tsup bundles this package into a single dist/bin.js, so import.meta.url
-// always resolves to <package-root>/dist at runtime — 3 levels up reaches
-// demo/midgard-manager (see the same note in ../config/wallets.ts).
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = join(__dirname, '../../..');
-
-// Store node configuration in the project's config directory
-const CONFIG_DIR = join(PROJECT_ROOT, 'config');
-const NODE_CONFIG_PATH = join(CONFIG_DIR, 'node.json');
+import { CONFIG_DIR, NODE_CONFIG_PATH } from '../config/paths.js';
 
 /**
  * Check the status of the Midgard node
