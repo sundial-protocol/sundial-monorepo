@@ -5,9 +5,29 @@
 # and the decision is revisited.
 
 [[IgnoredVulns]]
-id = "GHSA-gcqx-w48m-w2h4"
+id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2027-01-31
-reason = "deepmerge <=4.3.1 has no patched release (advisory published 2026-09-18). It reaches us only through jest-config, which midgard-ts uses to merge its own test configuration, so no untrusted input reaches mergeObject(). Jest 30 still depends on it. Remove once deepmerge or jest ships a fix."
+reason = "minimatch pattern amplification with optimizationLevel >= 2 (advisory published 2026-10-30, fixed only in minimatch 11). minimatch 10 reaches us through glob, typescript-eslint and test-exclude, and minimatch 3 through eslint 9 and @eslint/eslintrc; all are dev tooling matching our own patterns, never user input. minimatch 3 has no optimizationLevel option, so it looks unaffected despite the advisory's range. Remove once those packages accept minimatch 11."
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-01-31
+reason = "glob 13 drops an absolute ignore pattern when the root or cwd path contains braces (advisory published 2026-12-04, fixed only in glob 14.0.6). It reaches us only through dev tooling (jest-config, jest-runtime, @jest/reporters, rimraf, test-exclude) run on this checkout, where a missed ignore exposes nothing. jest 30 and test-exclude 8 still require glob ^13. Remove once they accept glob 14."
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+ignoreUntil = 2027-01-31
+reason = "glob 13 does not cap brace expansion in ignore patterns, so a crafted pattern burns CPU (advisory published 2026-12-01, fixed only in glob 14.0.6). It reaches us only through the same dev tooling as GHSA-c6wh-w8c3-cv3g, which passes our own fixed patterns, never user input. Remove once jest and test-exclude accept glob 14."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-01-31
+reason = "minimatch 10 escape() leaves some characters unescaped, so an escaped pattern can match more or less than the literal text (advisory published 2026-12-01, fixed only in minimatch 11.0.8). It reaches us only through glob, typescript-eslint and test-exclude, all dev tooling matching our own paths; no code in this repo calls escape(). glob 13 and test-exclude 8 still require minimatch ^10. Remove once jest and test-exclude accept glob 14 and minimatch 11."
+
+[[IgnoredVulns]]
+id = "GHSA-chp3-j5qr-2vfr"
+ignoreUntil = 2027-01-31
+reason = "@effect/platform makeCookie() lets ';' through in name, domain and path, so untrusted input there can append Set-Cookie attributes (advisory published 2026-11-10, fixed in 0.97.1). No code in this repo builds cookies (no makeCookie, Cookies or setCookie use), so no input reaches it. The node itself uses a fixed version; 0.96.1 is left only in midgard-manager's lockfile, through its CLI's @effect packages, and 0.71.7 comes from @lucid-evolution/provider, whose latest release (0.4.8) still requires ^0.71.3. Remove once the manager moves to the 0.97 family and lucid-evolution accepts 0.97."
 
 # License overrides for packages whose license cannot be resolved from the
 # public registry (private/internal packages or packages missing a license
