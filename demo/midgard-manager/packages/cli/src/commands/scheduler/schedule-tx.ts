@@ -5,19 +5,11 @@ import { Effect, pipe } from 'effect';
 import fs from 'fs/promises';
 import cron from 'node-cron';
 import ora from 'ora-classic';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { join } from 'path';
 
+import { CONFIG_DIR } from '../../config/paths.js';
 import { getWallet, listWallets } from '../../config/wallets.js';
 
-// Get the directory path relative to the monorepo
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const MONOREPO_ROOT = join(__dirname, '../../../../../../..');
-const PROJECT_ROOT = join(MONOREPO_ROOT, 'demo/midgard-manager');
-
-// Store schedule configuration in the project's config directory
-const CONFIG_DIR = join(PROJECT_ROOT, 'config');
 const SCHEDULE_CONFIG_PATH = join(CONFIG_DIR, 'schedules.json');
 
 // Available transaction types

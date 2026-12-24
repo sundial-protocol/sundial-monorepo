@@ -4,9 +4,8 @@ import chalk from 'chalk';
 import { Effect, pipe } from 'effect';
 import fs from 'fs/promises';
 import ora from 'ora-classic';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
 
+import { NODE_CONFIG_PATH, SETTINGS_PATH } from '../config/paths.js';
 import { getWallet } from '../config/wallets.js';
 import { listWallets } from '../config/wallets.js';
 import { displayStatus } from '../utils/display.js';
@@ -423,27 +422,16 @@ export const txStatusCommand = Command.make('tx-status', {}, () => {
       const spinner = ora('Fetching transaction generator status...').start();
 
       try {
-        // Get the directory path relative to the monorepo
-        const __filename = fileURLToPath(import.meta.url);
-        const __dirname = dirname(__filename);
-        const MONOREPO_ROOT = join(__dirname, '../../../../../..');
-        const PROJECT_ROOT = join(MONOREPO_ROOT, 'demo/midgard-manager');
-
-        // Load configurations from project's config directory
-        const CONFIG_DIR = join(PROJECT_ROOT, 'config');
-        const settingsPath = join(CONFIG_DIR, 'settings.json');
-        const nodeConfigPath = join(CONFIG_DIR, 'node.json');
-
         // Load node config
         let nodeConfig = { endpoint: 'http://localhost:3000' };
         try {
           const nodeConfigExists = await fs
-            .access(nodeConfigPath)
+            .access(NODE_CONFIG_PATH)
             .then(() => true)
             .catch(() => false);
 
           if (nodeConfigExists) {
-            const nodeConfigData = await fs.readFile(nodeConfigPath, 'utf-8');
+            const nodeConfigData = await fs.readFile(NODE_CONFIG_PATH, 'utf-8');
             nodeConfig = JSON.parse(nodeConfigData);
           }
         } catch (error) {
@@ -465,12 +453,12 @@ export const txStatusCommand = Command.make('tx-status', {}, () => {
         };
         try {
           const configExists = await fs
-            .access(settingsPath)
+            .access(SETTINGS_PATH)
             .then(() => true)
             .catch(() => false);
 
           if (configExists) {
-            const configData = await fs.readFile(settingsPath, 'utf-8');
+            const configData = await fs.readFile(SETTINGS_PATH, 'utf-8');
             const fullConfig = JSON.parse(configData);
             if (fullConfig.generator) {
               generatorConfig = fullConfig.generator;
