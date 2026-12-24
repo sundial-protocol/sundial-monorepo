@@ -27,7 +27,7 @@ reason = "minimatch 10 escape() leaves some characters unescaped, so an escaped 
 [[IgnoredVulns]]
 id = "GHSA-chp3-j5qr-2vfr"
 ignoreUntil = 2027-01-31
-reason = "@effect/platform makeCookie() lets ';' through in name, domain and path, so untrusted input there can append Set-Cookie attributes (advisory published 2026-11-10, fixed in 0.97.1). No code in this repo builds cookies (no makeCookie, Cookies or setCookie use), so no input reaches it. 0.96.1 is the node's own dependency and 0.97.x needs effect ^3.22 and new versions of the whole @effect family, a separate upgrade; 0.71.7 comes from @lucid-evolution/provider, whose latest release (0.4.8) still requires ^0.71.3. Remove after that upgrade, once lucid-evolution accepts 0.97."
+reason = "@effect/platform makeCookie() lets ';' through in name, domain and path, so untrusted input there can append Set-Cookie attributes (advisory published 2026-11-10, fixed in 0.97.1). No code in this repo builds cookies (no makeCookie, Cookies or setCookie use), so no input reaches it. The node itself uses a fixed version; 0.96.1 is left only in midgard-manager's lockfile, through its CLI's @effect packages, and 0.71.7 comes from @lucid-evolution/provider, whose latest release (0.4.8) still requires ^0.71.3. Remove once the manager moves to the 0.97 family and lucid-evolution accepts 0.97."
 
 # License overrides for packages whose license cannot be resolved from the
 # public registry (private/internal packages or packages missing a license
