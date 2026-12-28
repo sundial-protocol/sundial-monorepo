@@ -170,8 +170,8 @@ pnpm listen
 
 ### With Docker
 
-This needs a `.env` file and clears the database of the local `postgres`
-service.
+The tests use their own in-memory database, so they don't touch the data in the
+local `postgres` service.
 
 ```sh
 docker compose run --rm --build node-tests

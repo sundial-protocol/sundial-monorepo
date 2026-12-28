@@ -327,16 +327,11 @@ services:
       # The final stage has no sources or dev dependencies to test with.
       target: build
     working_dir: /workspace/midgard-node
-    env_file:
-      - ${NODE_ENV_FILE:-.env}
     command: ["pnpm", "test"]
     profiles:
       - test
     volumes:
       - ../vitest:/workspace/vitest:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
     networks:
       net:
     logging: *default-logging
