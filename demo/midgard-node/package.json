@@ -4,6 +4,9 @@
   "description": "A CLI application for submitting/receiving L2 transactions and committing/merging Midgard blocks",
   "main": "dist/index.cjs",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "bin": {
     "sundial-node": "./dist/index.cjs"
   },
