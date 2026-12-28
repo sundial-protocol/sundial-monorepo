@@ -322,18 +322,16 @@ services:
       net:
   node-tests:
     build:
-      context: .
-      additional_contexts:
-        - sdk=../midgard-sdk
-      dockerfile: ./Dockerfile
-    command: ["sh", "-c", "yes | pnpm test"]
+      context: ..
+      dockerfile: ./midgard-node/Dockerfile
+      # The final stage has no sources or dev dependencies to test with.
+      target: build
+    working_dir: /workspace/midgard-node
+    command: ["pnpm", "test"]
     profiles:
       - test
     volumes:
-      - ./:/app
-      - ./db:/app/db
-    depends_on:
-      - postgres
+      - ../vitest:/workspace/vitest:ro
     networks:
       net:
     logging: *default-logging

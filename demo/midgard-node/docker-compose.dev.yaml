@@ -4,10 +4,8 @@ services:
   node:
     image: sundial-node
     build:
-      context: .
-      additional_contexts:
-        - sdk=../midgard-sdk
-      dockerfile: ./Dockerfile
+      context: ..
+      dockerfile: ./midgard-node/Dockerfile
     env_file:
       - .env
     labels:

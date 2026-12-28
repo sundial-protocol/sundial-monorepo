@@ -7,6 +7,26 @@ Tools for managing Midgard MVP L2 node and generating test transactions.
 - **CLI** (`packages/cli`): Command-line interface for Midgard nodes
 - **TX Generator** (`packages/tx-generator`): Transaction generator for testing
 
+## Build
+
+The transaction generator links to `midgard-ts`, which is in the `demo`
+workspace, so build that first. From `demo`:
+
+```bash
+pnpm install
+pnpm --filter midgard-ts run build
+```
+
+Then build the manager packages:
+
+```bash
+cd midgard-manager
+pnpm install
+pnpm build
+```
+
+## Usage
+
 ### Interactive Mode
 
 ```bash

@@ -10,7 +10,7 @@
   "scripts": {
     "build": "pnpm run build:root && pnpm run build:packages",
     "build:root": "node -e \"process.exit(0)\"",
-    "build:packages": "pnpm --recursive --filter '@midgard-manager/*' run build",
+    "build:packages": "pnpm --recursive --filter \"@midgard-manager/*\" run build",
     "dev": "pnpm --filter @midgard-manager/* dev",
     "type-check:cli": "pnpm --filter @midgard-manager/cli run type-check",
     "type-check:tx-builder": "pnpm --filter @midgard-manager/tx-builder run type-check",
